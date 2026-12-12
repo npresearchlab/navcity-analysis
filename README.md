@@ -7,6 +7,20 @@ analysis folder in `05_analyses/` (figures and statistics). Part of the nav_stud
 Neural Plasticity Research Lab.
 GitHub: https://github.com/npresearchlab/navcity-analysis
 
+> **If you are outside the lab:** this code was written for the lab's `nav_study` folder, which is
+> not public, so it does not all run from a clone of this repository.
+>
+> - **Can run on your own data:** the outcome calculations in `1_outcomes/`. `metrics.py` needs one CSV
+>   per block with the columns `target_name`, `x`, `z` and `lapsed_time`, and the target codes listed
+>   in `TARGETS`. `run_outcomes.py --study-root <folder>` also needs that folder to contain
+>   `02_participants/participants.tsv` (columns `participant_id`, `age_group`, `incl_navcity_nara`)
+>   and the block files, named as in [1_outcomes: how it works](#1_outcomes-how-it-works).
+> - **Needs files that are not in this repository:** `compare_to_frozen.py`, `2_figures/` and
+>   `3_stats/`, which read the NavAging paper's data files and an analysis folder from `nav_study`.
+>   The script that turns the NavCity program's own files into these block files is not here either.
+>
+> For the code as used in the published papers, see [Related](#related).
+
 - [What NavCity is and what the code measures](#what-navcity-is)
 - [Quick start](#quick-start)
 - [Where this fits in nav_study](#where-this-fits-in-nav_study)
@@ -18,6 +32,7 @@ GitHub: https://github.com/npresearchlab/navcity-analysis
 - [Troubleshooting](#troubleshooting)
 - [The NavAging paper and what changed](#the-navaging-paper-and-what-changed)
 - [Code files](#code-files)
+- [Related](#related)
 
 ---
 
@@ -349,3 +364,13 @@ the paper's data and by how much (`--details` lists every value). It writes noth
 - Nov 2026: moved into nav_study; reads the cleaned rawdata; the paper's calculation errors
   corrected; BNC39 cleaned in rawdata. The old copy in `YB/projects/2-beh-nav/code/navcity/` is
   no longer used.
+
+---
+
+## Related
+
+- [navcity](https://github.com/npresearchlab/navcity): the NavCity task (Unity projects) and the NARA
+- [navaging-paper](https://github.com/npresearchlab/navaging-paper): code for the NavAging paper.
+  Bassil, Y., Kanukolanu, A., Funderburg, E., Cui, E. Z., Brown, T. I., & Borich, M. R. (2026). Distinct aging-related profiles of allocentric knowledge recall following navigation in an immersive, naturalistic, city-like environment. *Frontiers in Aging Neuroscience, 18,* 1746016. https://doi.org/10.3389/fnagi.2026.1746016
+- [cogmap-paper](https://github.com/npresearchlab/cogmap-paper): code for the CogMap paper.
+  Bassil, Y., Kanukolanu, A., Funderburg, E., Brown, T., & Borich, M. R. (2026). Formation of allocentric representations after exposure to a novel, naturalistic, city-like, virtual reality environment. *Neuropsychologia, 220,* 109290. https://doi.org/10.1016/j.neuropsychologia.2025.109290

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the paper below."
+title: "navcity-analysis: outcome measures, figures and statistics for NavCity"
+type: software
+authors:
+  - family-names: Bassil
+    given-names: Yasmine
+    orcid: "https://orcid.org/0000-0003-4552-0774"
+repository-code: "https://github.com/npresearchlab/navcity-analysis"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Distinct aging-related profiles of allocentric knowledge recall following navigation in an immersive, naturalistic, city-like environment"
+  authors:
+    - family-names: Bassil
+      given-names: Yasmine
+      orcid: "https://orcid.org/0000-0003-4552-0774"
+    - family-names: Kanukolanu
+      given-names: Anisha
+    - family-names: Funderburg
+      given-names: Emma
+    - family-names: Cui
+      given-names: Emily Z.
+    - family-names: Brown
+      given-names: Thackery I.
+    - family-names: Borich
+      given-names: Michael R.
+      orcid: "https://orcid.org/0000-0001-9897-9867"
+  journal: "Frontiers in Aging Neuroscience"
+  volume: 18
+  year: 2026
+  doi: 10.3389/fnagi.2026.1746016
