@@ -220,3 +220,8 @@ __marimo__/
 # Custom Folders
 **/_archive
 _archive
+
+# R workspace/history files, Office lock files, macOS files
+*.RData
+.Rhistory
+~$*
