@@ -1,9 +1,9 @@
 # Run the NavCity figures and statistics for one analysis folder in 05_analyses.
 #
 #   cd <nav_study>/04_code/navcity_analysis
-#   Rscript run_analysis.R ../../05_analyses/navcity_60subs              # everything
-#   Rscript run_analysis.R ../../05_analyses/navcity_60subs figures      # only 2_figures
-#   Rscript run_analysis.R ../../05_analyses/navcity_60subs main_lmm     # only one 3_stats folder
+#   Rscript run_analysis.R ../../05_analyses/navcity/navcity_60subs              # everything
+#   Rscript run_analysis.R ../../05_analyses/navcity/navcity_60subs figures      # only 2_figures
+#   Rscript run_analysis.R ../../05_analyses/navcity/navcity_60subs main_lmm     # only one 3_stats folder
 #
 # The analysis folder must contain sample.tsv (participant_id, age_group). Everything the Rmds
 # make goes into <analysis>/output/: figures (.svg/.png) and their reports in output/figures/,

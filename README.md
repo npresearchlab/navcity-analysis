@@ -51,7 +51,7 @@ python3 run_outcomes.py
 
 That is all for the usual case. It takes about 7 minutes on the lab server (it reads ~300 large
 files) and writes the tables to `<nav_study>/03_data/derivatives/navcity/`. Run it again whenever
-rawdata or `participants.tsv` changes; it always rebuilds everything from scratch.
+rawdata or `built_participants.tsv` changes; it always rebuilds everything from scratch.
 
 Options:
 
@@ -74,20 +74,20 @@ all paths are worked out from where the code sits in nav_study.
 ```
 03_data/sourcedata/      files exactly as the NavCity program saved them (never changed)
         │   04_code/build_rawdata/build_rawdata.py
-        ▼   (+ decisions in 02_participants/rawdata_corrections.tsv)
+        ▼   (+ decisions in 02_participants/editable_rawdata_corrections.xlsx)
 03_data/rawdata/         cleaned copies: standard names, columns, IDs; bad data set to NA
         │   04_code/navcity_analysis/1_outcomes/run_outcomes.py      ← this repository
-        ▼   (+ age group and inclusion from 02_participants/participants.tsv)
+        ▼   (+ age group and inclusion from 02_participants/built_participants.tsv)
 03_data/derivatives/navcity/   outcome tables
         │   04_code/navcity_analysis/2_figures/, 3_stats/  (R Markdown, run_analysis.R)
         ▼   (+ who to analyse: sample.tsv in the analysis folder)
-05_analyses/<analysis>/output/   figures and statistics, e.g. navcity_60subs
+05_analyses/<analysis>/output/   figures and statistics, e.g. navcity/navcity_60subs
 ```
 
 Rules that keep this working:
 
 - **Never edit rawdata or the outcome tables by hand.** Both are rebuilt by scripts. To fix data,
-  add a row to `02_participants/rawdata_corrections.tsv` and rebuild rawdata (see
+  add a row to `02_participants/editable_rawdata_corrections.xlsx` and rebuild rawdata (see
   [Common tasks](#common-tasks)).
 - **Data cleaning happens in rawdata, not in this code.** This code only calculates. Anyone
   using rawdata directly then gets the cleaned data too.
@@ -121,14 +121,15 @@ The code is here (one copy, in git); each folder in `05_analyses/` only holds wh
 3. **Calculate the outcomes per target** (`metrics.calculate_all_metrics`); see
    [Outcome definitions](#outcome-definitions).
 4. **Collect** all participants × blocks × targets into one table.
-5. **Write the tables** (see [Output files](#output-files)):
-   - participants with `incl_navcity_nara == 1` in `participants.tsv` → `all_merged_results.csv`
-     and `per_participant/`, and, split by `age_group` (YA / OA), the `ya_` and `oa_` files plus
-     their block means and block sums (`metrics.summarise_blocks`);
-   - everyone else with 3 blocks (excluded) → `_excluded/excluded_merged_results.csv` and
-     `_excluded/per_participant/`. This is the study's default for derived outputs
-     (`01_methods/analysis_decisions.md`): the code rebuilds both sets from `participants.tsv`
-     on every run, so never move files between them by hand.
+5. **Write the tables** (see [Output files](#output-files)) for everyone read: `all_merged_results.csv`
+   and `per_participant/`, and, split by `age_group` (YA / OA), the `ya_` and `oa_` files plus
+   their block means and block sums (`metrics.summarise_blocks`).
+
+   **Who is read** is decided by the rawdata folder, not by this code: by default
+   `03_data/rawdata/navcity/sub-*/`, where `build_rawdata.py` puts the people used for NavCity
+   (from `built_participants.tsv`). Excluded people are in `rawdata/navcity/_excluded/`, which is not
+   read. `--with-excluded` also runs them, as a separate group, into `_excluded/` with the same
+   files; `--input-dir` / `--output-dir` run any folder into any folder.
 6. **List** any targets with missing (NA) positions in `targets_with_NA_positions.tsv`.
 7. With `--plots`: write per-target position files and maps (`visualization.py`).
 
@@ -149,7 +150,9 @@ the sum NA (a sum over 7 targets is not comparable with a sum over 8).
 
 ## Output files
 
-All in `03_data/derivatives/navcity/`, rewritten on every run.
+All in `03_data/derivatives/navcity/`, rewritten on every run. `_excluded/` holds the same files for
+the excluded people (with 3 blocks) and is only rewritten by `run_outcomes.py --with-excluded`, so it
+can be older than the main files.
 
 | File | One row per | Who |
 |---|---|---|
@@ -158,14 +161,14 @@ All in `03_data/derivatives/navcity/`, rewritten on every run.
 | `ya_summed_results.csv`, `oa_summed_results.csv` | participant × block: **sum** of the 8 targets (Total_Time, Orientation_Time, Navigation_Time, Distance, Teleportations only) | included YA / OA |
 | `all_merged_results.csv` | participant × block × target, with `Age_Group` and `incl_navcity_nara` columns | included YA and OA together |
 | `per_participant/<ID>/b{1,2,3}_results.csv` | target | included |
-| `_excluded/excluded_merged_results.csv` | same as `all_merged_results.csv` | excluded participants with 3 blocks (`incl_navcity_nara` says why: excluded / unusable) |
-| `_excluded/per_participant/<ID>/b{1,2,3}_results.csv` | target | excluded participants with 3 blocks |
+| `_excluded/` | the same files as above (`all_merged_results.csv`, `ya_`/`oa_` files, `per_participant/`) | excluded participants with 3 blocks, as their own group (`incl_navcity_nara` says why: excluded / unusable). Never mixed into the main files |
 | `targets_with_NA_positions.tsv` | target with NA positions: how many frames and seconds | |
 | `Target_Data/` (only with `--plots`) | position files per target and block, and map images | included participants |
 
-"Included" = `incl_navcity_nara` is `1` in `02_participants/participants.tsv`. To change who is
-included, change `02_participants/exclusions.tsv` and rebuild `participants.tsv` (see
-`02_participants/README.md`), then rerun this code.
+"Included" = in `03_data/rawdata/navcity/` (not its `_excluded/`), i.e. `incl_navcity_nara` is `1`
+(or `?`, undecided) in `02_participants/built_participants.tsv`. To change who is included, change
+`02_participants/editable_exclusions.xlsx`, rebuild `built_participants.tsv` (see `02_participants/README.md`),
+run `04_code/build_rawdata/build_rawdata.py` (moves the person's rawdata folder), then rerun this code.
 
 **Columns** in the `ya_`/`oa_` files: an unnamed row-number column first, then `Participant`,
 `Block_Num` (1–3), `Target_Name` (merged files only), and the 8 outcomes below. The unnamed first
@@ -205,7 +208,7 @@ then run `python3 run_outcomes.py` here.
 
 **Some NavCity data is bad and should not be used** (e.g. the participant stopped, the program
 glitched). Do not delete it or edit files. Add a `set_na` row to
-`02_participants/rawdata_corrections.tsv` (tab-separated), for example:
+`02_participants/editable_rawdata_corrections.xlsx`, for example:
 
 | participant_id | session | task | action | detail | reason |
 |---|---|---|---|---|---|
@@ -219,9 +222,10 @@ complete), and rerun `run_outcomes.py`. The change is listed automatically in
 `03_data/rawdata/changes_from_sourcedata.tsv`. Other kinds of fixes (wrong ID, restarted block,
 which file to use) are other actions in the same file; see `02_participants/README.md`.
 
-**Exclude a participant from analyses.** Do it in `02_participants/exclusions.tsv` (with the
-reason), not here, then rebuild `participants.tsv` and re-run `run_outcomes.py`: their outcomes
-move to `_excluded/`. People with fewer than 3 blocks get no outcomes (listed at the end of the run).
+**Exclude a participant from analyses.** Do it in `02_participants/editable_exclusions.xlsx` (with the
+reason), not here, then rebuild `built_participants.tsv`, run `build_rawdata.py` and re-run
+`run_outcomes.py` (with `--with-excluded` to refresh `_excluded/`): their outcomes leave the main
+files. People with fewer than 3 blocks get no outcomes (listed at the end of the run).
 
 **Try a change without touching the real tables.** Use `--output-dir` to write somewhere else.
 
@@ -234,10 +238,10 @@ move to `_excluded/`. People with fewer than 3 blocks get no outcomes (listed at
 
 ```
 cd <nav_study>/04_code/navcity_analysis
-Rscript run_analysis.R ../../05_analyses/navcity_60subs              # everything (about 10 minutes)
-Rscript run_analysis.R ../../05_analyses/navcity_60subs figures      # only the figures
-Rscript run_analysis.R ../../05_analyses/navcity_60subs main_lmm     # only one 3_stats folder
-Rscript run_analysis.R ../../05_analyses/navcity_60subs figures/1_average_plots.Rmd main_lmm   # single Rmds and folders
+Rscript run_analysis.R ../../05_analyses/navcity/navcity_60subs              # everything (about 10 minutes)
+Rscript run_analysis.R ../../05_analyses/navcity/navcity_60subs figures      # only the figures
+Rscript run_analysis.R ../../05_analyses/navcity/navcity_60subs main_lmm     # only one 3_stats folder
+Rscript run_analysis.R ../../05_analyses/navcity/navcity_60subs figures/1_average_plots.Rmd main_lmm   # single Rmds and folders
 ```
 
 The argument is an analysis folder in `05_analyses/`. It must contain `sample.tsv` (columns
@@ -272,7 +276,7 @@ changed only where needed to run here; every change is marked `# FIX` in the Rmd
   (`Group` is 0 = YA / 1 = OA there); `label_paper_groups()` in `setup.R` adds both.
 
 **Still specific to the paper's 60 participants** (change before using them for another sample,
-e.g. `05_analyses/navcity_allsubs`):
+e.g. `05_analyses/navcity/navcity_allsubs`):
 
 - the OA high / low NARA cutoff **3.5** is written into the Rmds (about 60 places; 3_stats/nara,
   cohorts_lmm, sensitivity, demographics, figures 5–8). For another sample, calculate it with
@@ -286,8 +290,8 @@ Analyses that use this code:
 
 | Folder | What |
 |---|---|
-| `05_analyses/navcity_60subs` | The paper's 60 participants with the corrected outcomes; `RESULTS.md` compares with the paper |
-| `05_analyses/navcity_allsubs` | Planned: everyone tested so far |
+| `05_analyses/navcity/navcity_60subs` | The paper's 60 participants with the corrected outcomes; `RESULTS.md` compares with the paper |
+| `05_analyses/navcity/navcity_allsubs` | Planned: everyone tested so far |
 
 The paper's original R scripts, unchanged, are in `06_releases/paper_navaging/` (frozen: never
 edit or save results there). To run them as they were, use ggplot2 3.5 (see
@@ -299,7 +303,7 @@ edit or save results there). To run them as they were, use ggplot2 3.5 (see
 
 | Problem | Cause / fix |
 |---|---|
-| A participant is missing from the `ya_`/`oa_` files | Not all 3 blocks in rawdata (listed at the end of the run), or `incl_navcity_nara` is not 1, or no `age_group` in `participants.tsv`. Check `all_merged_results.csv` and the end of the run output. |
+| A participant is missing from the `ya_`/`oa_` files | Not all 3 blocks in rawdata (listed at the end of the run), or `incl_navcity_nara` is not 1, or no `age_group` in `built_participants.tsv`. Check `all_merged_results.csv` and the end of the run output. |
 | `unknown target codes` error | rawdata has a target this code does not know. Check the rawdata file; if it is a real target, add it to `TARGETS` in `metrics.py`. |
 | A participant was tested but has no rawdata | Rebuild rawdata (`04_code/build_rawdata/build_rawdata.py`); it prints what needs a decision. |
 | `Resource busy` (from these or other scripts) | The lab server refuses to replace a file that is open somewhere (another computer, an open window). The rawdata scripts work around it; for anything else, close the file elsewhere and try again. |
